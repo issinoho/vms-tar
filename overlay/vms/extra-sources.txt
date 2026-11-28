@@ -6,3 +6,4 @@ vms/vms_spawn.c
 vms/vms_tarsys.c
 vms/vms_datasize.c
 vms/vms_names.c
+vms/vms_name.c

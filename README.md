@@ -19,6 +19,14 @@ The repository stores only our changes over the signed upstream release:
 
 ## Status
 
+> **Security:** use v1.35-vms2 or later for archives you do not trust. Earlier kits (v1.35-vms1) could be made to write
+> outside the current directory on OpenVMS, through a name in VMS syntax or one whose first
+> part is a logical name. **The IA64 kit (v1.35-vms1) has no fix yet** (its build node is unavailable).
+
+**v1.35-vms2** is for x86-64; the IA64 column is v1.35-vms1. In vms2 the smoke test has 31 checks
+(the four new ones fail with vms1) and passes 31/31, also on the installed kit (`V1.35-0E2`).
+Of 84 file-name cases run against tar, gzip, wget and curl together, none of those whose name came from outside left the directory.
+
 | Step | IA64 (V8.4-2L3) | x86-64 (E9.2-4) |
 |------|-----------------|-----------------|
 | Build (`tools/build.sh`) | clean | clean |
@@ -43,6 +51,7 @@ $ tar "-xf" WEB.TAR.GZ [.www]index.html
 - **Compression:** `-z`, `-j`, `-J` and `--zstd` use the family's
   [gzip](https://github.com/issinoho/vms-gzip), [bzip2](https://github.com/issinoho/vms-bzip2),
   [xz](https://github.com/issinoho/vms-xz) and [zstd](https://github.com/issinoho/vms-zstd) kits.
+- **Member names** whose first part is in VMS syntax or is a logical name are extracted as ordinary files (`./` in front), so they stay in the directory. `-P` uses them as they are.
 - **Exit status:** failures have error severity under DCL.
 - **Quoting:** quote options with capitals (`"-C"`, `"-T"`) unless the process uses `SET PROCESS/PARSE_STYLE=EXTENDED`.
 
@@ -71,6 +80,7 @@ tools/vms_configure.sh <node>                  # once per upstream release: conf
 | `0007-vms-record-file-sizes` + `vms/vms_datasize.c` | `st_size` of a record file counts record overhead, not the bytes `read()` returns ([D1](docs/DECISIONS.md)) |
 | `0008-vms-open-directory-and-exit` | The C RTL cannot `open()` a directory: use gnulib's fallback. `main` exits through `vms_exit` |
 | `0009-vms-unix-names` + `vms/vms_names.c` | VMS-syntax operands (`[.dir]`, `dir.dir`, `[.a]b.c;1`) become Unix names ([D2](docs/DECISIONS.md)) |
+| `0011-member-names-vms-syntax-logicals` + `vms/vms_name.c` | A member name in VMS syntax or starting with a logical name led out of the directory |
 | `0010-vms-program-name` | Messages and usage said the full image path; now `tar` |
 | `vms-manual.site` | Configure answers the cross run cannot get, such as the C RTL's `getcwd` |
 | `vms/vms_crtl_init.c` | DECC$ features: ODS-5 names, Unix name reporting, argument case |

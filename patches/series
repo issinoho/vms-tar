@@ -8,3 +8,4 @@
 0008-vms-open-directory-and-exit.patch
 0009-vms-unix-names.patch
 0010-vms-program-name.patch
+0011-member-names-vms-syntax-logicals.patch

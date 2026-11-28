@@ -1,0 +1,100 @@
+Subject: extract: member names in VMS syntax or via logical names
+
+A name whose first component is in VMS syntax or is a logical name leads out
+of the working directory on OpenVMS, although it is neither absolute nor has
+"..".  Put "./" in front (vms/vms_name.c), so that the C RTL takes it as an ordinary name.
+Not for -P, which trusts names, nor for listings; after name matching and the
+transformations.  A symbolic link with such a target is put off to the end, as
+upstream does for absolute targets and "..".
+
+--- a/src/list.c	2026-11-28 22:41:32.960067604 +0000
++++ b/src/list.c	2026-11-28 22:41:32.960356226 +0000
+@@ -108,6 +108,22 @@
+   return file_name;
+ }
+ 
++#ifdef __VMS
++extern char *vms_literal_name (char const *); /* vms/vms_name.c */
++
++/* Make *PNAME a name that OpenVMS takes literally.  */
++static void
++vms_make_literal (char **pname)
++{
++  char *p = absolute_names_option || !*pname ? NULL : vms_literal_name (*pname);
++  if (p)
++    {
++      free (*pname);
++      *pname = p;
++    }
++}
++#endif
++
+ static bool
+ transform_member_name (char **pinput, int type)
+ {
+@@ -160,6 +176,17 @@
+ 
+   if (one_top_level_option)
+     enforce_one_top_level (&current_stat_info.file_name);
++
++#ifdef __VMS
++  if (subcommand_option != LIST_SUBCOMMAND)
++    {
++      /* With --one-top-level the name starts with that directory.  */
++      if (! one_top_level_option)
++	vms_make_literal (&stat_info->file_name);
++      if (typeflag == LNKTYPE)
++	vms_make_literal (&stat_info->link_name);
++    }
++#endif
+ }
+ 
+ /* Main loop for reading an archive.  */
+--- a/src/extract.c	2026-11-28 22:41:32.965149259 +0000
++++ b/src/extract.c	2026-11-28 22:41:32.965363227 +0000
+@@ -1557,6 +1557,10 @@
+   return 0;
+ }
+ 
++#ifdef __VMS
++extern bool vms_name_is_safe (char const *); /* vms/vms_name.c */
++#endif
++
+ static int
+ extract_symlink (char *file_name, MAYBE_UNUSED int typeflag)
+ {
+@@ -1565,7 +1569,11 @@
+ 
+   if (! absolute_names_option
+       && (IS_ABSOLUTE_FILE_NAME (current_stat_info.link_name)
+-	  || contains_dot_dot (current_stat_info.link_name)))
++	  || contains_dot_dot (current_stat_info.link_name)
++#ifdef __VMS
++	  || ! vms_name_is_safe (current_stat_info.link_name)
++#endif
++	  ))
+     return create_placeholder_file (file_name, true, &interdir_made);
+ 
+   while (symlinkat (current_stat_info.link_name, chdir_fd, file_name) != 0)
+--- a/src/incremen.c	2026-11-28 22:41:32.969624733 +0000
++++ b/src/incremen.c	2026-11-28 22:41:32.969824357 +0000
+@@ -1689,6 +1689,19 @@
+ 	  if (*dst)
+ 	    dst = safer_name_suffix (dst, false, absolute_names_option);
+ 
++#ifdef __VMS
++	  if (! absolute_names_option)
++	    {
++	      /* Not freed: a rename record is rare and names are short.  */
++	      extern char *vms_literal_name (char const *);
++	      char *lit;
++	      if ((lit = vms_literal_name (src)) != NULL)
++		src = lit;
++	      if ((lit = vms_literal_name (dst)) != NULL)
++		dst = lit;
++	    }
++#endif
++
+ 	  if (*src == 0)
+ 	    src = temp_stub;
+ 	  else if (*dst == 0)

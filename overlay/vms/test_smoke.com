@@ -121,6 +121,44 @@ $   write sys$output "SKIP XZ (no XZ$ROOT)"
 $   skip == skip + 1
 $ endif
 $!
+$! Names that lead out of the directory through VMS syntax or a logical name
+$! must give ordinary files in it.  SMKLOG is the directory above, SMKFILE a
+$! file there.
+$ create/directory [.esc]
+$ esc_top = f$environment("DEFAULT")
+$ define/process/nolog SMKLOG 'esc_top'
+$ define/process/nolog SMKFILE 'esc_top'smkesc.txt
+$ tar "-cf" "esc.tar" "--transform=s,^ref.txt,[-]smkesc.txt," "ref.txt"
+$ set default [.esc]
+$ tar "-xf" "[-]esc.tar"
+$ set default [-]
+$ call check NAME-BRACKET "f$search(""smkesc.txt"") .eqs. """" .and. f$search(""[.esc]^[-^]smkesc.txt"") .nes. """""
+$ if f$search("smkesc.txt") .nes. "" then delete/nolog smkesc.txt;*
+$ delete/nolog esc.tar;*
+$ tar "-cf" "esc.tar" "--transform=s,^ref.txt,SMKLOG:smkesc.txt," "ref.txt"
+$ set default [.esc]
+$ tar "-xf" "[-]esc.tar"
+$ set default [-]
+$ call check NAME-DEVICE "f$search(""smkesc.txt"") .eqs. """" .and. f$search(""[.esc]SMKLOG^:smkesc.txt"") .nes. """""
+$ if f$search("smkesc.txt") .nes. "" then delete/nolog smkesc.txt;*
+$ delete/nolog esc.tar;*
+$ tar "-cf" "esc.tar" "--transform=s,^ref.txt,SMKLOG/smkesc.txt," "ref.txt"
+$ set default [.esc]
+$ tar "-xf" "[-]esc.tar"
+$ set default [-]
+$ call check NAME-LOGDIR "f$search(""smkesc.txt"") .eqs. """" .and. f$search(""[.esc.SMKLOG]smkesc.txt"") .nes. """""
+$ if f$search("smkesc.txt") .nes. "" then delete/nolog smkesc.txt;*
+$ delete/nolog esc.tar;*
+$ tar "-cf" "esc.tar" "--transform=s,^ref.txt,SMKFILE," "ref.txt"
+$ set default [.esc]
+$ tar "-xf" "[-]esc.tar"
+$ set default [-]
+$ call check NAME-LOGFILE "f$search(""smkesc.txt"") .eqs. """" .and. f$search(""[.esc]SMKFILE."") .nes. """""
+$ if f$search("smkesc.txt") .nes. "" then delete/nolog smkesc.txt;*
+$ delete/nolog esc.tar;*
+$ deassign/process SMKLOG
+$ deassign/process SMKFILE
+$!
 $! Under DCL a failure must have error severity, so ON ERROR and
 $! IF .NOT. $STATUS see it.
 $ define/user sys$output nl:
