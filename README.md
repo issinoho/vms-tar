@@ -21,11 +21,11 @@ The repository stores only our changes over the signed upstream release:
 
 > **Security:** use v1.35-vms2 or later for archives you do not trust. Earlier kits (v1.35-vms1) could be made to write
 > outside the current directory on OpenVMS, through a name in VMS syntax or one whose first
-> part is a logical name. **The IA64 kit (v1.35-vms1) has no fix yet** (its build node is unavailable).
+> part is a logical name. The IA64 kit of vms2 was added on 29 November 2026.
 
-**v1.35-vms2** is for x86-64; the IA64 column is v1.35-vms1. In vms2 the smoke test has 31 checks
-(the four new ones fail with vms1) and passes 31/31, also on the installed kit (`V1.35-0E2`).
-Of 84 file-name cases run against tar, gzip, wget and curl together, none of those whose name came from outside left the directory.
+**v1.35-vms2** is for IA64 and x86-64; the table below is for vms1. In vms2 the smoke test has 31 checks
+(the four new ones fail with vms1) and passes 31/31 on both, also on the installed kits (`V1.35-0E2`).
+On x86-64, of 84 file-name cases run against tar, gzip, wget and curl together, none of those whose name came from outside left the directory.
 
 | Step | IA64 (V8.4-2L3) | x86-64 (E9.2-4) |
 |------|-----------------|-----------------|
